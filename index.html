@@ -900,10 +900,10 @@ function vAcumulado() {
   const porCargo = {}; deSem.forEach(x => { const c = porCargo[x.r.cargo_id] = porCargo[x.r.cargo_id] || { n: 0, t: 0 }; c.n++; c.t += Number(x.a.monto); });
   const totSem = deSem.reduce((t, x) => t + Number(x.a.monto), 0);
   if (!A.desde) A.desde = sumaDias(A.semana, -90);
-  const pend = S.rows.filter(r => r.tipo === 'EGRESO' && !r.acum_oculto && !enAcum.has(r.id) && r.fecha >= A.desde && (!A.cargo || r.cargo_id === A.cargo) &&
+  const pend = S.rows.filter(r => r.tipo === 'EGRESO' && !r.acum_oculto && CARGOS[r.cargo_id] !== 'NOMINA' && !enAcum.has(r.id) && r.fecha >= A.desde && (!A.cargo || r.cargo_id === A.cargo) &&
     (!A.q || (r.concepto + ' ' + r.folio).toLowerCase().includes(A.q.toLowerCase()))).sort((x, y) => y.fecha.localeCompare(x.fecha) || x.cargo_id - y.cargo_id || x.folio - y.folio);
   const tope = pend.slice(0, 300);
-  const cargosAll = [...new Set(S.rows.filter(r => r.tipo === 'EGRESO').map(r => r.cargo_id))].sort((a, b) => (CARGOS[a] || '').localeCompare(CARGOS[b] || ''));
+  const cargosAll = [...new Set(S.rows.filter(r => r.tipo === 'EGRESO' && CARGOS[r.cargo_id] !== 'NOMINA').map(r => r.cargo_id))].sort((a, b) => (CARGOS[a] || '').localeCompare(CARGOS[b] || ''));
   const sels = () => Object.keys(A.sel).filter(k => A.sel[k]).map(Number).filter(i => byId.has(i) && !enAcum.has(i));
   const montoSel = () => sels().reduce((t, i) => t + Number(byId.get(i).total_pagar != null ? byId.get(i).total_pagar : byId.get(i).monto), 0);
   // historial semanal por cargo
