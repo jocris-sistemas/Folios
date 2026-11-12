@@ -1381,7 +1381,8 @@ async function folioHoja(rs) {
 }
 async function cajaFolio(d, r, y0, h, W) {
   const x0 = 40, w = W - 80, u = h / 24, T = k => y0 + k * u;
-  const xs = [x0, x0 + 95, x0 + 170, x0 + w - 100, x0 + w];
+  const xs = [x0, x0 + 95, x0 + 170, x0 + w - 100, x0 + w], nom = CARGOS[r.cargo_id] === 'NOMINA';   // NOMINA: sin vencimiento ni firmas
+  const cf = nom ? (xs[0] + xs[2]) / 2 : (xs[1] + xs[2]) / 2;
   const fu = await firmaDe(r.creado_por).catch(() => ({ nombre: '', firma: null }));
   const txt = (t, x, y, o, sz, bold) => { d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(sz); d.text(String(t == null ? '' : t), x, y, o || {}); };
   d.setDrawColor(0); d.setLineWidth(1.6); d.rect(x0, y0, w, h); d.setLineWidth(.6);
@@ -1396,14 +1397,14 @@ async function cajaFolio(d, r, y0, h, W) {
   txt(r.nombre || '', x0 + w / 2, T(6.85), { align: 'center' }, 11, 1);
   d.line(x0, T(7.3), x0 + w, T(7.3));
   const hy = T(9.5), tb = T(17.2); d.line(x0, hy, x0 + w, hy);
-  [1, 2, 3].forEach(k => d.line(xs[k], hy, xs[k], tb));
-  txt('Vencimiento', (xs[0] + xs[1]) / 2, hy - u * 1.0 + 3, { align: 'center' }, 10);
-  txt('Número', (xs[1] + xs[2]) / 2, hy - u * 1.3 + 3, { align: 'center' }, 10); txt('de folio', (xs[1] + xs[2]) / 2, hy - u * .6 + 3, { align: 'center' }, 10);
+  (nom ? [2, 3] : [1, 2, 3]).forEach(k => d.line(xs[k], hy, xs[k], tb));
+  if (!nom) txt('Vencimiento', (xs[0] + xs[1]) / 2, hy - u * 1.0 + 3, { align: 'center' }, 10);
+  txt('Número', cf, hy - u * 1.3 + 3, { align: 'center' }, 10); txt('de folio', cf, hy - u * .6 + 3, { align: 'center' }, 10);
   txt('Monto', (xs[3] + xs[4]) / 2, hy - u * .95 + 3, { align: 'center' }, 10);
   const alto = tb - hy, rows = Math.floor(alto / (u * .95)), step = alto / rows;
   d.setLineDashPattern([1, 2], 0); for (let i = 1; i < rows; i++) d.line(x0, hy + i * step, x0 + w, hy + i * step); d.setLineDashPattern([], 0);
   const fila = i => hy + i * step + step * .7, cx = (xs[2] + xs[3]) / 2;
-  txt(fDMA(r.vencimiento), (xs[0] + xs[1]) / 2, fila(1), { align: 'center' }, 9); txt(r.folio, (xs[1] + xs[2]) / 2, fila(1), { align: 'center' }, 9);
+  if (!nom) txt(fDMA(r.vencimiento), (xs[0] + xs[1]) / 2, fila(1), { align: 'center' }, 9); txt(r.folio, cf, fila(1), { align: 'center' }, 9);
   txt(r.concepto || '', cx, fila(1), { align: 'center', maxWidth: xs[3] - xs[2] - 8 }, 9); txt(money(r.monto), xs[4] - 8, fila(1), { align: 'right' }, 9);
   let k = 3;
   if (r.datos_bancarios) { txt(r.datos_bancarios, cx, fila(k), { align: 'center' }, 9); k += 2; }
@@ -1420,6 +1421,7 @@ async function cajaFolio(d, r, y0, h, W) {
     d.setLineWidth(.5); d.line(x0 + cw * i + 16, ly, x0 + cw * (i + 1) - 16, ly); d.setLineWidth(.6);
     const nm = String(nombre || '').toUpperCase(); txt(nm, cx, T(22.9), { align: 'center' }, fit(nm, cw - 22, 7.5, 1), 1);
   };
+  if (nom) return;
   bloque(0, 'SOLICITA', fu.nombre, fu.firma);
   bloque(1, 'RESPONSABLE', RESP[r.cargo_id] || CARGOS[r.cargo_id] || '', null);
   bloque(2, 'AUTORIZA', 'ING. JOSÉ CRISTÓBAL GARCÍA PERALES', null);
