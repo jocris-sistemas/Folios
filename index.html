@@ -1381,7 +1381,7 @@ async function folioHoja(rs) {
 }
 async function cajaFolio(d, r, y0, h, W) {
   const x0 = 40, w = W - 80, u = h / 24, T = k => y0 + k * u;
-  const xs = [x0, x0 + 95, x0 + 170, x0 + w - 100, x0 + w], nom = CARGOS[r.cargo_id] === 'NOMINA';   // NOMINA: sin vencimiento ni firmas
+  const xs = [x0, x0 + 95, x0 + 170, x0 + w - 100, x0 + w], nom = ['NOMINA', 'EFECTIVO'].includes(CARGOS[r.cargo_id]);   // NOMINA y EFECTIVO: sin vencimiento ni firmas
   const cf = nom ? (xs[0] + xs[2]) / 2 : (xs[1] + xs[2]) / 2;
   const fu = await firmaDe(r.creado_por).catch(() => ({ nombre: '', firma: null }));
   const txt = (t, x, y, o, sz, bold) => { d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(sz); d.text(String(t == null ? '' : t), x, y, o || {}); };
