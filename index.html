@@ -249,7 +249,7 @@ function shell() {
   if (veAcumulado()) tabs.push(['acumulado', 'Acumulado semanal']);
   $('#app').innerHTML = `<header><div class="top"><h1>Folios<small>${soloFolios() ? 'Platón' : 'egresos e ingresos'}</small></h1>
     <div class="who">${esc(S.perfil.nombre || S.perfil.correo || '')}<br><a href="#" id="mfirma" style="color:#fff">Mi firma</a> · <a href="#" id="out" style="color:#fff">Cerrar sesión</a></div></div>
-    <nav>${tabs.map(t => `<button data-t="${t[0]}" class="${(S.padre || S.tab) === t[0] ? 'on' : ''}">${t[1]}${t[0] === 'folios' && pendRev().length ? `<span class="nb" title="Folios de Platón pendientes de revisión">${pendRev().length}</span>` : ''}</button>`).join('')}</nav></header>${bannerSrv()}${S.padre ? `<div style="padding:8px 12px"><button class="btn sec" id="atras">← Volver a ${S.padre === 'ingresos' ? 'Ingresos' : 'Folios'}</button></div>` : ''}<main id="m"></main>`;
+    <nav>${tabs.map(t => `<button data-t="${t[0]}" class="${(S.padre || S.tab) === t[0] ? 'on' : ''}">${t[1]}${t[0] === 'folios' && !OCULTAR_ESTATUS && pendRev().length ? `<span class="nb" title="Folios de Platón pendientes de revisión">${pendRev().length}</span>` : ''}</button>`).join('')}</nav></header>${bannerSrv()}${S.padre ? `<div style="padding:8px 12px"><button class="btn sec" id="atras">← Volver a ${S.padre === 'ingresos' ? 'Ingresos' : 'Folios'}</button></div>` : ''}<main id="m"></main>`;
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.padre = ''; shell(); });
   { const at = $('#atras'); if (at) at.onclick = () => { S.tab = S.padre; S.padre = ''; shell(); }; }
   { const bs = $('#bsrv'); if (bs) bs.onclick = () => { S.tab = 'cancun'; shell(); }; }
@@ -425,7 +425,7 @@ function vFolios() {
   const tot = rows.reduce((s, r) => s + Number(r.monto), 0);
   const conCh = rows.filter(r => S.cruce[r.cargo_id + '-' + r.folio]).length, conEf = rows.filter(r => !S.cruce[r.cargo_id + '-' + r.folio] && (S.medio || {})[r.id]).length;
   const pr = pendRev(), prC = {}; pr.forEach(r => prC[r.cargo_id] = (prC[r.cargo_id] || 0) + 1);
-  const avisoPr = pr.length && FF.r !== 'P' ? `<div class="msg info" style="margin-bottom:8px"><b>${pr.length}</b> folio(s) de Platón por revisar. Ver por cargo: ${Object.keys(prC).map(c => `<a href="#" class="badge b-bad" data-pr="${c}">${esc(CARGOS[c] || c)} · ${prC[c]}</a>`).join(' ')}</div>` : '';
+  const avisoPr = pr.length && !OCULTAR_ESTATUS && FF.r !== 'P' ? `<div class="msg info" style="margin-bottom:8px"><b>${pr.length}</b> folio(s) de Platón por revisar. Ver por cargo: ${Object.keys(prC).map(c => `<a href="#" class="badge b-bad" data-pr="${c}">${esc(CARGOS[c] || c)} · ${prC[c]}</a>`).join(' ')}</div>` : '';
   $('#m').innerHTML = `${avisoPr}${filtrosHTML(true, true)}
   <div class="sticky-f">${soloFolios() ? '' : `<select id="ffp"><option value="">Pago: todos</option>${[['CHEQUE', 'Con cheque'], ['EFECTIVO', 'En efectivo'], ['SIN', 'Sin asignar']].map(o => `<option value="${o[0]}" ${FF.p === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>${OCULTAR_ESTATUS ? '' : `<select id="ffr"><option value="">Revisión: todas</option><option value="P" ${FF.r === 'P' ? 'selected' : ''}>Pendientes de revisión</option><option value="R" ${FF.r === 'R' ? 'selected' : ''}>Revisados</option></select>`}`}
   <input type="date" id="ffd" value="${FF.d}" title="Desde"><input type="date" id="ffh" value="${FF.h}" title="Hasta"><button class="btn sec" id="ffl">Limpiar filtros</button></div>

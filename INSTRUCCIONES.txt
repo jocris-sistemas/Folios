@@ -1,0 +1,3 @@
+1) Copia index.html y SUBIR_CAMBIOS.bat a tu carpeta folios-publicar (reemplaza el index.html viejo).
+2) Doble clic en SUBIR_CAMBIOS.bat y espera "LISTO".
+3) En 1-2 minutos abre la app y presiona Ctrl+Shift+R.
